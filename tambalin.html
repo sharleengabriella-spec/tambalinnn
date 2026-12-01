@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1E5BB8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TAMBALIN">
+    <title>TAMBALIN — Tambal Ban & Jastip Bensin dalam Satu Aplikasi</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#EEF5FF',
+                            100: '#D9E8FF',
+                            200: '#BCD7FF',
+                            500: '#2B6CB0',
+                            600: '#1E5BB8',
+                            700: '#174691',
+                            800: '#123875',
+                        },
+                        surface: '#F4F7FC'
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(30, 91, 184, 0.08)',
+                        'card': '0 2px 12px rgba(15, 23, 42, 0.05)',
+                        'phone': '0 25px 60px -15px rgba(15, 23, 42, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #E6EDF8;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Map Grid Pattern */
+        .map-bg {
+            background-color: #EBF1F6;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.8) 2px, transparent 2px),
+                linear-gradient(to bottom, rgba(255,255,255,0.8) 2px, transparent 2px),
+                radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 48px 48px, 48px 48px, 16px 16px;
+        }
+        /* Pulse Animation for Map Pins */
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .pulse-ring {
+            animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* Courier Ride Bounce */
+        @keyframes scooterBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        .scooter-anim {
+            animation: scooterBounce 1.2s ease-in-out infinite;
+        }
+        /* Smooth View Transition */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+    <!-- Custom Modal Container (Replaces alert/confirm) -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[90] hidden items-center justify-center p-4">
+        <div id="modal-content" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all scale-95 opacity-0"></div>
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-root" class="min-h-screen flex flex-col items-center justify-center">
+        <!-- Rendered dynamically by JavaScript -->
+    </div>
+
+    <!-- PWA Manifest Injection via Blob for Single-File Portability -->
+    <script>
+        (function injectPWAManifest() {
+            const manifest = {
+                name: "TAMBALIN - Tambal Ban & Jastip Bensin",
+                short_name: "TAMBALIN",
+                description: "Tambal Ban & Jastip Bensin dalam Satu Aplikasi. Perjalanan Aman, Bensin Aman!",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#F4F7FC",
+                theme_color: "#1E5BB8",
+                icons: [
+                    {
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231E5BB8'/%3E%3Ccircle cx='220' cy='256' r='110' fill='none' stroke='%23ffffff' stroke-width='42'/%3E%3Crect x='260' y='150' width='95' height='210' rx='20' fill='%23ffffff'/%3E%3C/svg%3E",
+                        sizes: "512x512",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+            const stringManifest = JSON.stringify(manifest);
+            const blob = new Blob([stringManifest], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestURL;
+            document.head.appendChild(link);
+        })();
+    </script>
+
+    <!-- APPLICATION LOGIC & STATE MANAGEMENT -->
+    <script>
+        // ==========================================
+        // 1. DEFAULT STATE & LOCALSTORAGE PERSISTENCE
+        // ==========================================
+        const STORAGE_KEY = 'TAMBALIN_PWA_DATA_V1';
+
+        const defaultState = {
+            role: 'auth', // 'auth' | 'customer' | 'admin'
+            customerScreen: 'splash', // 'splash' | 'login' | 'home' | 'select_service' | 'detail_tambal' | 'detail_bensin' | 'orders' | 'tracking' | 'success' | 'notifications' | 'profile'
+            adminTab: 'dashboard', // 'dashboard' | 'orders' | 'finance' | 'services' | 'technicians'
+            serviceTab: 'tambal', // 'tambal' | 'bensin'
+            orderListTab: 'aktif', // 'aktif' | 'selesai'
+            financeFilter: 'all', // 'all' | 'Tambal Ban' | 'Jastip Bensin' | 'Operasional'
+            
+            // Customer Profile & Location
+            customer: {
+                name: 'Indah Tri Wardani',
+                phone: '0812-3456-7890',
+                email: 'indah.wardani@gmail.com',
+                address: 'Jl. Melati No.12',
+                savedAddresses: [
+                    { id: 'addr1', label: 'Rumah', detail: 'Jl. Melati No.12, Kel. Sidakaya' },
+                    { id: 'addr2', label: 'Kantor', detail: 'Jl. Jend. Sudirman No.45' },
+                    { id: 'addr3', label: 'Kampus', detail: 'Jl. Dr. Soetomo No.18' }
+                ],
+                paymentMethod: 'QRIS / GoPay'
+            },
+
+            // Workshop Status & Pricing Settings
+            settings: {
+                isOpen: true,
+                workshopName: 'TAMBALIN Pusat & Mitra',
+                prices: {
+                    tambal_tubeless: 15000,
+                    tambal_dalam: 18000,
+                    tambal_mobil: 35000,
+                    pertalite: 10000,
+                    pertamax: 12950,
+                    dexlite: 13500,
+                    jastip_fee: 5000 // Jasa antar jastip bensin
+                },
+                stocks: {
+                    karet_tubeless: 48,
+                    lem_tambal: 14,
+                    ban_dalam_cadangan: 12,
+                    pertalite_liter: 85,
+                    pertamax_liter: 60,
+                    dexlite_liter: 40
+                }
+            },
+
+            // Mitra / Technicians
+            technicians: [
+                {
+                    id: 'tech1',
+                    name: 'Tambal Ban Pak Budi',
+                    techName: 'Pak Budi',
+                    rating: 4.8,
+                    reviews: '1,2rb ulasan',
+                    distance: '1,1 km',
+                    priceTambal: 15000,
+                    status: 'Aktif',
+                    completedOrders: 342,
+                    phone: '0813-9876-5432',
+                    specialty: 'Tubeless & Ban Dalam',
+                    mapPos: { x: 28, y: 36 }
+                },
+                {
+                    id: 'tech2',
+                    name: 'Tambal Ban Mas Joko',
+                    techName: 'Mas Joko',
+                    rating: 4.7,
+                    reviews: '856 ulasan',
+                    distance: '1,8 km',
+                    priceTambal: 18000,
+                    status: 'Aktif',
+                    completedOrders: 219,
+                    phone: '0857-1122-3344',
+                    specialty: 'Motor & Mobil 24 Jam',
+                    mapPos: { x: 74, y: 54 }
+                },
+                {
+                    id: 'tech3',
+                    name: 'Kurir BBM Bang Dedi',
+                    techName: 'Bang Dedi',
+                    rating: 4.9,
+                    reviews: '640 ulasan',
+                    distance: '0,9 km',
+                    priceTambal: 15000,
+                    status: 'Aktif',
+                    completedOrders: 189,
+                    phone: '0821-5566-7788',
+                    specialty: 'Jastip Pertalite/Pertamax',
+                    mapPos: { x: 76, y: 24 }
+                }
+            ],
+
+            // Selected Draft Order State
+            selectedTechId: 'tech1',
+            draftTambal: {
+                tireType: 'Tubeless Motor',
+                price: 15000,
+                note: ''
+            },
+            draftBensin: {
+                fuelType: 'Pertalite',
+                liters: 1,
+                note: 'Motor matic, warna merah'
+            },
+
+            // Active & Historical Orders (Synced between Customer & Admin)
+            orders: [
+                {
+                    id: 'TBI12345',
+                    type: 'Tambal Ban',
+                    subtype: 'Tubeless Motor',
+                    customerName: 'Indah Tri Wardani',
+                    customerAddress: 'Jl. Melati No.12',
+                    techId: 'tech1',
+                    techName: 'Pak Budi',
+                    workshopName: 'Tambal Ban Pak Budi',
+                    rating: 4.8,
+                    eta: '5 - 10 menit',
+                    status: 'Dalam Perjalanan', // 'Pesanan Diterima' | 'Dalam Perjalanan' | 'Sedang Dikerjakan' | 'Selesai' | 'Dibatalkan'
+                    step: 2, // 1: Diterima, 2: Menuju Lokasi, 3: Dikerjakan/Selesai
+                    amount: 15000,
+                    note: 'Ban belakang bocor kena paku',
+                    createdAt: 'Hari ini, 10:42',
+                    trackingProgress: 65
+                },
+                {
+                    id: 'JB12346',
+                    type: 'Jastip Bensin',
+                    subtype: 'Pertalite (2 Liter)',
+                    customerName: 'Indah Tri Wardani',
+                    customerAddress: 'Jl. Melati No.12',
+                    techId: 'tech3',
+                    techName: 'Bang Dedi',
+                    workshopName: 'Kurir BBM Bang Dedi',
+                    rating: 4.9,
+                    eta: '10 - 15 menit',
+                    status: 'Pesanan Diterima',
+                    step: 1,
+                    amount: 25000,
+                    note: 'Motor matic, warna merah',
+                    createdAt: 'Hari ini, 10:50',
+                    trackingProgress: 25
+                },
+                {
+                    id: 'TBI12301',
+                    type: 'Tambal Ban',
+                    subtype: 'Ban Dalam Motor',
+                    customerName: 'Rizky Pratama',
+                    customerAddress: 'Jl. Anggrek No.8',
+                    techId: 'tech2',
+                    techName: 'Mas Joko',
+                    workshopName: 'Tambal Ban Mas Joko',
+                    rating: 4.7,
+                    eta: 'Selesai',
+                    status: 'Selesai',
+                    step: 3,
+                    amount: 18000,
+                    note: 'Ganti pentil sekalian',
+                    createdAt: 'Kemarin, 16:20',
+                    trackingProgress: 100
+                }
+            ],
+
+            trackingOrderId: 'TBI12345',
+
+            // Financial Ledger (Synced with Completed Orders + Manual Entries)
+            transactions: [
+                {
+                    id: 'TRX-901',
+                    date: '2026-12-01',
+                    type: 'income',
+                    category: 'Tambal Ban',
+                    description: 'Tambal Tubeless #TBI12301 (Rizky Pratama)',
+                    amount: 18000,
+                    paymentMethod: 'Tunai'
+                },
+                {
+                    id: 'TRX-902',
+                    date: '2026-12-01',
+                    type: 'income',
+                    category: 'Jastip Bensin',
+                    description: 'Jastip Pertamax 3L + Jasa Antar (Siti Aminah)',
+                    amount: 43850,
+                    paymentMethod: 'QRIS'
+                },
+                {
+                    id: 'TRX-903',
+                    date: '2026-12-01',
+                    type: 'income',
+                    category: 'Tambal Ban',
+                    description: 'Tambal Ban Mobil #TBI12298 (Bpk. Hendra)',
+                    amount: 35000,
+                    paymentMethod: 'Transfer'
+                },
+                {
+                    id: 'TRX-904',
+                    date: '2026-12-01',
+                    type: 'expense',
+                    category: 'Operasional',
+                    description: 'Kulakan Karet Tubeless & Lem Cacing (1 Box)',
+                    amount: 28000,
+                    paymentMethod: 'Kas Bengkel'
+                },
+                {
+                    id: 'TRX-905',
+                    date: '2026-11-30',
+                    type: 'income',
+                    category: 'Jastip Bensin',
+                    description: 'Jastip Pertalite 5L (Dimas Saputra)',
+                    amount: 55000,
+                    paymentMethod: 'QRIS'
+                },
+                {
+                    id: 'TRX-906',
+                    date: '2026-11-30',
+                    type: 'expense',
+                    category: 'Operasional',
+                    description: 'Uang Bensin Operasional & Pulsa Teknisi',
+                    amount: 15000,
+                    paymentMethod: 'Kas Bengkel'
+                }
+            ],
+
+            notifications: [
+                {
+                    id: 'n1',
+                    title: 'Teknisi Sedang Menuju Lokasi!',
+                    message: 'Pak Budi sedang dalam perjalanan menuju Jl. Melati No.12. Estimasi tiba 5 - 10 menit.',
+                    time: 'Baru saja',
+                    unread: true,
+                    icon: 'bike'
+                },
+                {
+                    id: 'n2',
+                    title: 'Pesanan Jastip Bensin Diterima',
+                    message: 'Pesanan #JB12346 (Pertalite 2L) telah diterima oleh Bang Dedi.',
+                    time: '8 menit lalu',
+                    unread: true,
+                    icon: 'fuel'
+                },
+                {
+                    id: 'n3',
+                    title: 'Promo Hemat Perjalanan Aman!',
+                    message: 'Nikmati bebas biaya admin untuk pemesanan Tambal Ban pertama kamu minggu ini.',
+                    time: '1 hari lalu',
+                    unread: false,
+                    icon: 'sparkles'
+                }
+            ]
+        };
+
+        // Load or Initialize State
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return { ...defaultState, ...parsed };
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = JSON.parse(JSON.stringify(defaultState));
+            saveState();
+            closeModal();
+            showToast('Data demo berhasil direset ke awal!', 'success');
+            render();
+        }
+
+        // ==========================================
+        // 2. UTILITY FUNCTIONS & UI HELPERS
+        // ==========================================
+        function formatRupiah(num) {
+            return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-brand-600';
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transform transition-all duration-300 translate-y-[-10px] opacity-0`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(htmlContent) {
+            const backdrop = document.getElementById('modal-backdrop');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = htmlContent;
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+            lucide.createIcons();
+            requestAnimationFrame(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            const content = document.getElementById('modal-content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+                backdrop.classList.remove('flex');
+            }, 200);
+        }
+
+        // Custom SVG Illustrations matching Mockup Style
+        const Illustrations = {
+            logo: (size = 'md') => {
+                const dim = size === 'lg' ? 'w-28 h-24' : 'w-14 h-12';
+                return `
+                <svg class="${dim} mx-auto" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Speed lines -->
+                    <rect x="8" y="42" width="26" height="6" rx="3" fill="#2B6CB0"/>
+                    <rect x="16" y="57" width="18" height="6" rx="3" fill="#60A5FA"/>
+                    <rect x="4" y="72" width="28" height="6" rx="3" fill="#2B6CB0"/>
+                    <!-- Tire Ring -->
+                    <circle cx="76" cy="60" r="38" fill="#1E5BB8"/>
+                    <circle cx="76" cy="60" r="24" fill="#FFFFFF"/>
+                    <circle cx="76" cy="60" r="14" fill="#2B6CB0"/>
+                    <!-- Tire Treads -->
+                    <rect x="73" y="18" width="6" height="8" rx="2" fill="#FFFFFF"/>
+                    <rect x="73" y="94" width="6" height="8" rx="2" fill="#FFFFFF"/>
+                    <rect x="34" y="57" width="8" height="6" rx="2" fill="#FFFFFF"/>
+                    <!-- Fuel Dispenser Overlay -->
+                    <rect x="82" y="26" width="44" height="72" rx="10" fill="#1E5BB8" stroke="#FFFFFF" stroke-width="4"/>
+                    <rect x="91" y="36" width="26" height="18" rx="4" fill="#DBEAFE"/>
+                    <path d="M126 44H134C137.314 44 140 46.6863 140 50V78C140 81.3137 137.314 84 134 84H131" stroke="#1E5BB8" stroke-width="6" stroke-linecap="round"/>
+                    <rect x="135" y="38" width="10" height="14" rx="3" fill="#2B6CB0"/>
+                </svg>`;
+            },
+            tire: (size = 'w-14 h-14') => `
+                <svg class="${size}" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="42" cy="40" rx="24" ry="30" fill="#1E293B"/>
+                    <ellipse cx="36" cy="40" rx="24" ry="30" fill="#334155"/>
+                    <ellipse cx="36" cy="40" rx="13" ry="17" fill="#CBD5E1"/>
+                    <ellipse cx="36" cy="40" rx="7" ry="10" fill="#64748B"/>
+                    <path d="M46 14L54 14M52 24L60 24M55 36L63 36M54 48L62 48M49 60L57 60" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+                </svg>`,
+            nozzle: (size = 'w-14 h-14') => `
+                <svg class="${size}" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Fuel Drop -->
+                    <path d="M22 44C22 44 15 54 15 59C15 62.866 18.134 66 22 66C25.866 66 29 62.866 29 59C29 54 22 44 22 44Z" fill="#FBBF24"/>
+                    <!-- Spout -->
+                    <path d="M22 38L38 28L44 35L25 41L22 38Z" fill="#94A3B8"/>
+                    <!-- Handle Body -->
+                    <path d="M36 24C39 20 46 19 52 22L68 33C72 36 73 42 69 47L63 54C59 58 53 58 49 54L36 39C33 35 33 28 36 24Z" fill="#DC2626"/>
+                    <path d="M46 42L56 52L62 46L52 36L46 42Z" fill="#1E293B"/>
+                </svg>`,
+            courier: (size = 'w-32 h-32') => `
+                <svg class="${size} mx-auto scooter-anim" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Shadow -->
+                    <ellipse cx="70" cy="118" rx="46" ry="7" fill="#CBD5E1" opacity="0.6"/>
+                    <!-- Wheels -->
+                    <circle cx="42" cy="100" r="14" fill="#1E293B"/>
+                    <circle cx="42" cy="100" r="6" fill="#94A3B8"/>
+                    <circle cx="102" cy="100" r="14" fill="#1E293B"/>
+                    <circle cx="102" cy="100" r="6" fill="#94A3B8"/>
+                    <!-- Scooter Body -->
+                    <path d="M30 96C30 82 42 74 56 74H78L88 52H102L96 86C106 86 114 92 114 100H30V96Z" fill="#2B6CB0"/>
+                    <path d="M84 48H105V55H84V48Z" fill="#1E293B"/>
+                    <!-- Delivery Box -->
+                    <rect x="24" y="54" width="24" height="22" rx="4" fill="#1E5BB8" stroke="#FFFFFF" stroke-width="2"/>
+                    <!-- Rider Body -->
+                    <path d="M54 46C54 40 60 36 67 36C74 36 78 42 78 50V74H54V46Z" fill="#3B82F6"/>
+                    <!-- Rider Arm -->
+                    <path d="M68 46L88 52" stroke="#1D4ED8" stroke-width="8" stroke-linecap="round"/>
+                    <!-- Head & Helmet -->
+                    <circle cx="67" cy="24" r="13" fill="#FDE68A"/>
+                    <path d="M54 24C54 15 60 10 68 10C76 10 81 16 81 24H54Z" fill="#1E5BB8"/>
+                    <rect x="70" y="19" width="11" height="6" rx="3" fill="#93C5FD"/>
+                </svg>`
+        };
+
+        // ==========================================
+        // 3. CORE BUSINESS ACTIONS (SYNCED)
+        // ==========================================
+        function switchRole(newRole, screen = null) {
+            state.role = newRole;
+            if (newRole === 'customer') {
+                state.customerScreen = screen || 'home';
+            } else if (newRole === 'admin') {
+                state.adminTab = 'dashboard';
+            }
+            saveState();
+            render();
+        }
+
+        function navCustomer(screen) {
+            state.customerScreen = screen;
+            if (screen === 'notifications') {
+                state.notifications.forEach(n => n.unread = false);
+            }
+            saveState();
+            render();
+        }
+
+        function selectServiceAndNavigate(type, techId = 'tech1') {
+            state.selectedTechId = techId;
+            if (type === 'tambal') {
+                state.customerScreen = 'detail_tambal';
+            } else {
+                state.customerScreen = 'detail_bensin';
+            }
+            saveState();
+            render();
+        }
+
+        function createCustomerOrder(serviceType) {
+            if (!state.settings.isOpen) {
+                showToast('Maaf, layanan TAMBALIN sedang tutup sementara.', 'error');
+                return;
+            }
+
+            const tech = state.technicians.find(t => t.id === state.selectedTechId) || state.technicians[0];
+            const randomNum = Math.floor(10000 + Math.random() * 90000);
+            let newOrder;
+
+            if (serviceType === 'Tambal Ban') {
+                newOrder = {
+                    id: `TBI${randomNum}`,
+                    type: 'Tambal Ban',
+                    subtype: state.draftTambal.tireType,
+                    customerName: state.customer.name,
+                    customerAddress: state.customer.address,
+                    techId: tech.id,
+                    techName: tech.techName,
+                    workshopName: tech.name,
+                    rating: tech.rating,
+                    eta: '5 - 10 menit',
+                    status: 'Pesanan Diterima',
+                    step: 1,
+                    amount: state.draftTambal.price,
+                    note: state.draftTambal.note || 'Tambal ban di lokasi',
+                    createdAt: 'Baru saja',
+                    trackingProgress: 20
+                };
+            } else {
+                const fuelMap = {
+                    'Pertalite': state.settings.prices.pertalite,
+                    'Pertamax': state.settings.prices.pertamax,
+                    'Dexlite': state.settings.prices.dexlite
+                };
+                const unitPrice = fuelMap[state.draftBensin.fuelType] || 10000;
+                const total = (unitPrice * state.draftBensin.liters) + state.settings.prices.jastip_fee;
+                const bensinCourier = state.technicians.find(t => t.id === 'tech3') || tech;
+
+                newOrder = {
+                    id: `JB${randomNum}`,
+                    type: 'Jastip Bensin',
+                    subtype: `${state.draftBensin.fuelType} (${state.draftBensin.liters} Liter)`,
+                    customerName: state.customer.name,
+                    customerAddress: state.customer.address,
+                    techId: bensinCourier.id,
+                    techName: bensinCourier.techName,
+                    workshopName: bensinCourier.name,
+                    rating: bensinCourier.rating,
+                    eta: '10 - 15 menit',
+                    status: 'Pesanan Diterima',
+                    step: 1,
+                    amount: total,
+                    note: state.draftBensin.note || 'Antar ke titik lokasi',
+                    createdAt: 'Baru saja',
+                    trackingProgress: 20
+                };
+            }
+
+            state.orders.unshift(newOrder);
+            state.trackingOrderId = newOrder.id;
+            state.notifications.unshift({
+                id: 'n-' + Date.now(),
+                title: `Pesanan #${newOrder.id} Berhasil Dibuat!`,
+                message: `${newOrder.type} (${newOrder.subtype}) sedang diproses oleh ${newOrder.techName}.`,
+                time: 'Baru saja',
+                unread: true,
+                icon: newOrder.type === 'Tambal Ban' ? 'wrench' : 'fuel'
+            });
+
+            state.customerScreen = 'success';
+            saveState();
+            render();
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const prevStatus = order.status;
+            order.status = newStatus;
+
+            if (newStatus === 'Pesanan Diterima') {
+                order.step = 1;
+                order.trackingProgress = 25;
+                order.eta = '10 - 15 menit';
+            } else if (newStatus === 'Dalam Perjalanan') {
+                order.step = 2;
+                order.trackingProgress = 65;
+                order.eta = '5 - 10 menit';
+            } else if (newStatus === 'Sedang Dikerjakan') {
+                order.step = 3;
+                order.trackingProgress = 90;
+                order.eta = '3 - 5 menit';
+            } else if (newStatus === 'Selesai') {
+                order.step = 3;
+                order.trackingProgress = 100;
+                order.eta = 'Selesai';
+
+                // Automatically record revenue to Finance Ledger if not already recorded
+                if (prevStatus !== 'Selesai') {
+                    const today = new Date().toISOString().split('T')[0];
+                    state.transactions.unshift({
+                        id: 'TRX-' + Math.floor(100 + Math.random() * 900),
+                        date: today,
+                        type: 'income',
+                        category: order.type,
+                        description: `${order.type} #${order.id} (${order.customerName})`,
+                        amount: order.amount,
+                        paymentMethod: state.customer.paymentMethod || 'QRIS'
+                    });
+
+                    // Increment technician completed count
+                    const tech = state.technicians.find(t => t.id === order.techId);
+                    if (tech) tech.completedOrders += 1;
+
+                    // Deduct stock automatically
+                    if (order.type === 'Tambal Ban') {
+                        state.settings.stocks.karet_tubeless = Math.max(0, state.settings.stocks.karet_tubeless - 1);
+                    } else if (order.subtype.includes('Pertalite')) {
+                        state.settings.stocks.pertalite_liter = Math.max(0, state.settings.stocks.pertalite_liter - 1);
+                    }
+
+                    state.notifications.unshift({
+                        id: 'n-' + Date.now(),
+                        title: `Pesanan #${order.id} Selesai!`,
+                        message: `Terima kasih telah menggunakan layanan TAMBALIN. Pembayaran ${formatRupiah(order.amount)} telah dikonfirmasi.`,
+                        time: 'Baru saja',
+                        unread: true,
+                        icon: 'check-circle'
+                    });
+                }
+            }
+
+            saveState();
+            showToast(`Status #${orderId} diperbarui: ${newStatus}`, 'success');
+            render();
+        }
+
+        // ==========================================
+        // 4. CUSTOMER VIEW RENDERER (10 SCREENS)
+        // ==========================================
+        function renderCustomerApp() {
+            const screen = state.customerScreen;
+            const unreadCount = state.notifications.filter(n => n.unread).length;
+
+            // Mobile Frame Wrapper for Desktop, Fullscreen for Mobile
+            let innerHTML = '';
+
+            // SCREEN 1: SPLASH SCREEN
+            if (screen === 'splash') {
+                innerHTML = `
+                <div class="h-full flex flex-col justify-between bg-gradient-to-b from-[#EBF3FF] via-[#F7FAFF] to-[#E3EEFF] px-6 py-10 relative overflow-hidden fade-in">
+                    <!-- Top Role Switcher Badge -->
+                    <div class="flex justify-end z-10">
+                        <button onclick="switchRole('admin')" class="text-xs font-semibold bg-white/90 hover:bg-white text-brand-600 px-3 py-1.5 rounded-full shadow-xs border border-brand-100 flex items-center gap-1.5 transition">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Mode Admin
+                        </button>
+                    </div>
+
+                    <!-- Center Branding -->
+                    <div class="text-center my-auto z-10">
+                        <div class="mb-4 transform hover:scale-105 transition duration-300">
+                            ${Illustrations.logo('lg')}
+                        </div>
+                        <h1 class="font-display font-extrabold text-4xl tracking-tight text-brand-600">TAMBALIN</h1>
+                        <p class="font-semibold text-slate-700 text-sm mt-2 leading-relaxed">
+                            Tambal Ban & Jastip Bensin<br>Dalam Satu Aplikasi
+                        </p>
+                        <div class="mt-6 inline-block bg-white/70 backdrop-blur-xs px-4 py-2 rounded-2xl border border-brand-100">
+                            <p class="font-display font-bold text-brand-600 text-base leading-snug">
+                                Perjalanan Aman,<br>Bensin Aman!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Illustration & CTA -->
+                    <div class="z-10 space-y-4">
+                        ${Illustrations.courier('w-36 h-32')}
+                        <button onclick="navCustomer('login')" class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold py-3.5 rounded-2xl shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+                            <span>Mulai Sekarang</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 2: LOGIN / REGISTER SCREEN
+            else if (screen === 'login') {
+                innerHTML = `
+                <div class="h-full flex flex-col justify-between bg-gradient-to-b from-[#EBF3FF] to-[#F4F7FC] px-6 py-8 overflow-y-auto fade-in">
+                    <div class="flex items-center justify-between">
+                        <button onclick="navCustomer('splash')" class="p-2 rounded-full bg-white text-slate-600 shadow-xs">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <button onclick="switchRole('admin')" class="text-xs font-semibold bg-slate-900 text-white px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm hover:bg-slate-800 transition">
+                            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard Admin
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-2">
+                        ${Illustrations.logo('md')}
+                        <h1 class="font-display font-extrabold text-3xl text-brand-600 mt-1">TAMBALIN</h1>
+                        <p class="text-xs font-medium text-slate-600 mt-1">Tambal Ban & Jastip Bensin Dalam Satu Aplikasi</p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100 my-4">
+                        <div class="text-center mb-4">
+                            <h2 class="font-display font-bold text-lg text-brand-600 italic">Selamat Datang!</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Login untuk mulai menggunakan layanan kami</p>
+                        </div>
+
+                        <form onsubmit="event.preventDefault(); navCustomer('home'); showToast('Selamat datang kembali, Indah!', 'success');" class="space-y-3">
+                            <div>
+                                <input type="text" value="0812-3456-7890" placeholder="Nomor HP atau Email" class="w-full px-4 py-3 rounded-xl bg-surface border border-slate-200 text-sm focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <input type="password" value="••••••••" placeholder="Kata Sandi" class="w-full px-4 py-3 rounded-xl bg-surface border border-slate-200 text-sm focus:outline-none focus:border-brand-600">
+                            </div>
+                            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 rounded-full shadow-md shadow-brand-600/20 transition text-sm">
+                                Login sebagai Pelanggan
+                            </button>
+                        </form>
+
+                        <button onclick="navCustomer('home'); showToast('Akun demo pelanggan siap digunakan!', 'info');" class="w-full mt-2.5 bg-white hover:bg-brand-50 text-brand-600 border border-brand-600 font-semibold py-2.5 rounded-full transition text-sm">
+                            Daftar Akun Baru
+                        </button>
+
+                        <div class="relative my-3.5 text-center">
+                            <div class="border-t border-slate-200"></div>
+                            <span class="bg-white px-2 text-[11px] text-slate-400 relative -top-2.5">atau akses cepat</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2">
+                            <button onclick="navCustomer('home')" class="w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium py-2.5 rounded-full text-xs flex items-center justify-center gap-2 transition">
+                                <span class="w-4 h-4 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center">G</span>
+                                Login dengan Google (Indah Tri Wardani)
+                            </button>
+                            <button onclick="switchRole('admin')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-full text-xs flex items-center justify-center gap-2 transition">
+                                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-amber-400"></i>
+                                Masuk sebagai Admin & Keuangan Bengkel
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 3: BERANDA (HOME)
+            else if (screen === 'home') {
+                innerHTML = `
+                <div class="flex-1 overflow-y-auto pb-24 bg-surface fade-in">
+                    <!-- Top Header Location -->
+                    <div class="bg-white px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 border-b border-slate-100">
+                        <button onclick="promptChangeAddress()" class="flex items-center gap-2.5 text-left group">
+                            <div class="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="map-pin" class="w-5 h-5 fill-brand-600 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-slate-400 font-medium">Lokasi Kamu</p>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-sm font-bold text-slate-800 truncate max-w-[175px]">${state.customer.address}</span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 group-hover:text-brand-600"></i>
+                                </div>
+                            </div>
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchRole('admin')" title="Buka Dashboard Admin" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-600 text-[11px] font-bold flex items-center gap-1 transition">
+                                <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin
+                            </button>
+                            <button onclick="navCustomer('notifications')" class="relative p-2 rounded-full bg-slate-50 hover:bg-brand-50 text-slate-700 transition">
+                                <i data-lucide="bell" class="w-5 h-5"></i>
+                                ${unreadCount > 0 ? `<span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>` : ''}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="px-5 pt-4 space-y-5">
+                        <!-- Workshop Status Alert if Closed -->
+                        ${!state.settings.isOpen ? `
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center gap-2.5 text-amber-800 text-xs">
+                            <i data-lucide="clock" class="w-4 h-4 shrink-0 text-amber-600"></i>
+                            <span>Bengkel sedang tutup sementara. Pesanan akan dijadwalkan saat buka.</span>
+                        </div>` : ''}
+
+                        <!-- Blue Hero Banner -->
+                        <div onclick="navCustomer('select_service')" class="cursor-pointer bg-gradient-to-br from-[#2B6CB0] via-[#1E5BB8] to-[#174691] rounded-3xl p-5 text-white relative overflow-hidden shadow-lg shadow-brand-600/20 group">
+                            <div class="relative z-10 max-w-[68%]">
+                                <h2 class="font-display font-bold text-lg leading-snug">
+                                    Butuh Tambal Ban atau Jastip Bensin?
+                                </h2>
+                                <p class="text-brand-100 text-xs mt-1.5 font-medium">Semua ada di TAMBALIN!</p>
+                                <div class="mt-3 inline-flex items-center gap-1.5 bg-white text-brand-600 text-xs font-bold px-3 py-1.5 rounded-full shadow-xs group-hover:translate-x-1 transition">
+                                    <span>Pesan Sekarang</span>
+                                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </div>
+                            </div>
+                            <!-- Decorative Tire & Nozzle Illustrations -->
+                            <div class="absolute -right-2 -bottom-2 opacity-95 flex items-end pointer-events-none">
+                                ${Illustrations.tire('w-20 h-20')}
+                                ${Illustrations.nozzle('w-16 h-16 -ml-4')}
+                            </div>
+                        </div>
+
+                        <!-- 2 Main Service Cards -->
+                        <div class="grid grid-cols-2 gap-3.5">
+                            <button onclick="selectServiceAndNavigate('tambal')" class="bg-white hover:border-brand-500 border border-slate-100 rounded-3xl p-4 text-center shadow-card transition active:scale-[0.98] flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-brand-50 flex items-center justify-center mb-2.5">
+                                    ${Illustrations.tire('w-13 h-13')}
+                                </div>
+                                <h3 class="font-display font-bold text-slate-800 text-sm">Tambal Ban</h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Cepat & Praktis</p>
+                            </button>
+
+                            <button onclick="selectServiceAndNavigate('bensin')" class="bg-white hover:border-brand-500 border border-slate-100 rounded-3xl p-4 text-center shadow-card transition active:scale-[0.98] flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-rose-50 flex items-center justify-center mb-2.5">
+                                    ${Illustrations.nozzle('w-13 h-13')}
+                                </div>
+                                <h3 class="font-display font-bold text-slate-800 text-sm">Jastip Bensin</h3>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Antar ke Lokasi</p>
+                            </button>
+                        </div>
+
+                        <!-- Layanan Terdekat -->
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-display font-bold text-slate-800 text-base">Layanan Terdekat</h3>
+                                <button onclick="navCustomer('select_service')" class="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-0.5">
+                                    Lihat Semua <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${state.technicians.slice(0, 2).map(tech => `
+                                <div class="bg-white rounded-2xl p-3.5 shadow-card border border-slate-100 flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-700 font-display font-bold flex items-center justify-center text-base shrink-0 relative">
+                                            ${tech.techName.split(' ')[1]?.[0] || 'T'}
+                                            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-sm text-slate-800">${tech.name}</h4>
+                                            <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                                                <span class="flex items-center gap-1 text-amber-500 font-semibold">
+                                                    ★ ${tech.rating} <span class="text-slate-400 font-normal">(${tech.reviews})</span>
+                                                </span>
+                                            </div>
+                                            <div class="flex items-center gap-1 text-[11px] text-slate-400 mt-0.5">
+                                                <i data-lucide="map-pin" class="w-3 h-3 text-brand-500"></i> ${tech.distance}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onclick="selectServiceAndNavigate('tambal', '${tech.id}')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xs transition shrink-0">
+                                        Pilih
+                                    </button>
+                                </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 4: PILIH LAYANAN (MAP + LIST)
+            else if (screen === 'select_service') {
+                const isTambal = state.serviceTab === 'tambal';
+                innerHTML = `
+                <div class="flex-1 flex flex-col bg-surface overflow-hidden pb-20 fade-in">
+                    <!-- Top Bar -->
+                    <div class="bg-white px-4 pt-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <button onclick="navCustomer('home')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            </button>
+                            <h2 class="font-display font-bold text-base text-slate-800">Pilih Layanan</h2>
+                            <div class="w-8"></div>
+                        </div>
+
+                        <!-- Segmented Tab -->
+                        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-full">
+                            <button onclick="state.serviceTab='tambal'; render();" class="py-2 rounded-full text-xs font-bold transition ${isTambal ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                                Tambal Ban
+                            </button>
+                            <button onclick="state.serviceTab='bensin'; render();" class="py-2 rounded-full text-xs font-bold transition ${!isTambal ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                                Jastip Bensin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Simulated Map -->
+                    <div class="relative h-56 map-bg border-b border-slate-200 overflow-hidden shrink-0">
+                        <!-- Simulated Roads -->
+                        <svg class="absolute inset-0 w-full h-full opacity-60" viewBox="0 0 400 220" preserveAspectRatio="none">
+                            <path d="M-10 60 Q 150 90, 410 40" stroke="#FFFFFF" stroke-width="14" fill="none"/>
+                            <path d="M80 -10 L 140 230" stroke="#FFFFFF" stroke-width="12" fill="none"/>
+                            <path d="M270 -10 Q 250 110, 310 230" stroke="#FFFFFF" stroke-width="12" fill="none"/>
+                            <path d="M-10 170 L 410 140" stroke="#FFFFFF" stroke-width="10" fill="none"/>
+                        </svg>
+
+                        <!-- User Current Pin (Center) -->
+                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
+                            <div class="w-10 h-10 rounded-full bg-brand-500/20 pulse-ring absolute"></div>
+                            <div class="w-5 h-5 rounded-full bg-brand-600 border-[3px] border-white shadow-md"></div>
+                            <span class="mt-1 bg-slate-900/80 text-white text-[10px] px-2 py-0.5 rounded-full font-medium">Lokasi Anda</span>
+                        </div>
+
+                        <!-- Mitra / Fuel Pins -->
+                        ${state.technicians.map((t, idx) => `
+                        <button onclick="selectServiceAndNavigate('${isTambal ? 'tambal' : 'bensin'}', '${t.id}')" style="left: ${t.mapPos.x}%; top: ${t.mapPos.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 group z-10 flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full ${idx === 2 ? 'bg-rose-500' : 'bg-brand-600'} text-white flex items-center justify-center shadow-lg border-2 border-white group-hover:scale-110 transition">
+                                <i data-lucide="${idx === 2 ? 'fuel' : 'wrench'}" class="w-4 h-4"></i>
+                            </div>
+                            <span class="bg-white/95 text-slate-800 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs mt-0.5 whitespace-nowrap">
+                                ${t.techName}
+                            </span>
+                        </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Nearby Providers List -->
+                    <div class="flex-1 overflow-y-auto p-4 space-y-3">
+                        <p class="text-xs font-semibold text-slate-500">
+                            ${isTambal ? 'Mitra Tambal Ban Terdekat' : 'Kurir & SPBU Jastip Bensin Terdekat'}
+                        </p>
+                        ${state.technicians.map(tech => {
+                            const displayPrice = isTambal ? tech.priceTambal : (state.settings.prices.pertalite + state.settings.prices.jastip_fee);
+                            return `
+                            <div class="bg-white rounded-2xl p-3.5 shadow-card border border-slate-100 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-2xl ${isTambal ? 'bg-brand-50' : 'bg-rose-50'} flex items-center justify-center shrink-0">
+                                        ${isTambal ? Illustrations.tire('w-10 h-10') : Illustrations.nozzle('w-10 h-10')}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${tech.name}</h4>
+                                        <div class="flex items-center gap-1.5 text-xs mt-0.5">
+                                            <span class="text-amber-500 font-bold">★ ${tech.rating}</span>
+                                            <span class="text-slate-400">(${tech.reviews})</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+                                            <i data-lucide="navigation" class="w-3 h-3 text-brand-500"></i> ${tech.distance} • ${tech.status}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <p class="font-display font-bold text-sm text-slate-800">${formatRupiah(displayPrice)}</p>
+                                    <button onclick="selectServiceAndNavigate('${isTambal ? 'tambal' : 'bensin'}', '${tech.id}')" class="mt-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-1.5 rounded-full transition">
+                                        Pilih
+                                    </button>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 5: DETAIL PESANAN TAMBAL BAN
+            else if (screen === 'detail_tambal') {
+                const tech = state.technicians.find(t => t.id === state.selectedTechId) || state.technicians[0];
+                const tireOptions = [
+                    { name: 'Tubeless Motor', price: state.settings.prices.tambal_tubeless },
+                    { name: 'Ban Dalam Motor', price: state.settings.prices.tambal_dalam },
+                    { name: 'Ban Mobil', price: state.settings.prices.tambal_mobil }
+                ];
+
+                innerHTML = `
+                <div class="flex-1 overflow-y-auto pb-24 bg-surface fade-in">
+                    <div class="bg-white px-4 py-4 flex items-center justify-between border-b border-slate-100 sticky top-0 z-20">
+                        <button onclick="navCustomer('home')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <h2 class="font-display font-bold text-base text-slate-800">Detail Pesanan</h2>
+                        <div class="w-8"></div>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Main Service Summary Card -->
+                        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
+                            <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100">
+                                <div class="w-14 h-14 rounded-2xl bg-brand-50 flex items-center justify-center shrink-0">
+                                    ${Illustrations.tire('w-12 h-12')}
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-800">Tambal Ban</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Penambalan ban bocor dengan cepat di lokasi.</p>
+                                </div>
+                            </div>
+
+                            <!-- Locations -->
+                            <div class="py-3.5 space-y-3 border-b border-slate-100">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex items-start gap-2.5">
+                                        <i data-lucide="map-pin" class="w-4 h-4 text-brand-600 mt-0.5 shrink-0"></i>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-800">Lokasi Anda</p>
+                                            <p class="text-xs text-slate-500">${state.customer.address}</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="promptChangeAddress()" class="text-xs font-semibold text-brand-600 hover:underline">Ubah</button>
+                                </div>
+
+                                <div class="flex items-start gap-2.5">
+                                    <i data-lucide="wrench" class="w-4 h-4 text-slate-500 mt-0.5 shrink-0"></i>
+                                    <div>
+                                        <p class="text-xs font-bold text-slate-800">Lokasi Tukang</p>
+                                        <p class="text-xs text-slate-600">${tech.name}</p>
+                                        <p class="text-[11px] text-slate-400">${tech.distance} dari lokasi kamu</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Select Tire Type -->
+                            <div class="py-3.5 border-b border-slate-100">
+                                <p class="text-xs font-bold text-slate-700 mb-2">Pilih Jenis Ban</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${tireOptions.map(opt => {
+                                        const active = state.draftTambal.tireType === opt.name;
+                                        return `
+                                        <button onclick="state.draftTambal.tireType='${opt.name}'; state.draftTambal.price=${opt.price}; render();" class="p-2.5 rounded-2xl border text-left transition ${active ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-surface text-slate-700 border-slate-200 hover:border-brand-300'}">
+                                            <p class="text-[11px] font-bold leading-tight">${opt.name}</p>
+                                            <p class="text-[10px] mt-1 ${active ? 'text-brand-100' : 'text-slate-500'}">${formatRupiah(opt.price)}</p>
+                                        </button>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Note -->
+                            <div class="py-3">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Kendaraan (Opsional)</label>
+                                <input type="text" oninput="state.draftTambal.note=this.value" value="${state.draftTambal.note}" placeholder="Contoh: Motor Beat hitam, ban belakang" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-slate-200 text-xs focus:outline-none focus:border-brand-600">
+                            </div>
+
+                            <!-- Total Cost -->
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                                <span class="text-sm font-bold text-slate-800">Estimasi Biaya</span>
+                                <span class="font-display font-extrabold text-lg text-brand-600">${formatRupiah(state.draftTambal.price)}</span>
+                            </div>
+
+                            <button onclick="createCustomerOrder('Tambal Ban')" class="w-full mt-4 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-full shadow-lg shadow-brand-600/20 transition text-sm">
+                                Pesan Sekarang
+                            </button>
+                        </div>
+
+                        <!-- Cross-sell Jastip Bensin -->
+                        <div class="text-center text-xs text-slate-400">atau sekalian pesan</div>
+                        <div onclick="navCustomer('detail_bensin')" class="cursor-pointer bg-white hover:border-brand-400 border border-slate-100 rounded-2xl p-4 shadow-card flex items-center justify-between transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center">
+                                    ${Illustrations.nozzle('w-9 h-9')}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-slate-800">Jastip Bensin</h4>
+                                    <p class="text-xs text-slate-500">Isi bensin tanpa keluar dari kendaraan.</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 6: JASTIP BENSIN
+            else if (screen === 'detail_bensin') {
+                const fuels = [
+                    { name: 'Pertalite', price: state.settings.prices.pertalite },
+                    { name: 'Pertamax', price: state.settings.prices.pertamax },
+                    { name: 'Dexlite', price: state.settings.prices.dexlite }
+                ];
+                const selectedFuel = fuels.find(f => f.name === state.draftBensin.fuelType) || fuels[0];
+                const totalEstimate = (selectedFuel.price * state.draftBensin.liters) + state.settings.prices.jastip_fee;
+
+                innerHTML = `
+                <div class="flex-1 overflow-y-auto pb-24 bg-surface fade-in">
+                    <div class="bg-white px-4 py-4 flex items-center justify-between border-b border-slate-100 sticky top-0 z-20">
+                        <button onclick="navCustomer('home')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <h2 class="font-display font-bold text-base text-slate-800">Jastip Bensin</h2>
+                        <div class="w-8"></div>
+                    </div>
+
+                    <div class="p-5">
+                        <div class="bg-white rounded-3xl p-5 shadow-card border border-slate-100 space-y-5">
+                            <!-- Top Illustration -->
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-3xl bg-rose-50 mx-auto flex items-center justify-center mb-2.5">
+                                    ${Illustrations.nozzle('w-16 h-16')}
+                                </div>
+                                <p class="text-xs font-medium text-slate-600">Pesan jastip bensin sekarang, praktis dan aman!</p>
+                            </div>
+
+                            <!-- Pilih Jenis BBM -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-800 mb-2">Pilih Jenis</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    ${fuels.map(f => {
+                                        const isSelected = state.draftBensin.fuelType === f.name;
+                                        return `
+                                        <button onclick="state.draftBensin.fuelType='${f.name}'; render();" class="py-2.5 px-2 rounded-full text-xs font-bold border transition ${isSelected ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'}">
+                                            ${f.name}
+                                        </button>`;
+                                    }).join('')}
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-1.5 text-right">
+                                    Harga BBM: ${formatRupiah(selectedFuel.price)}/L + Ongkir ${formatRupiah(state.settings.prices.jastip_fee)}
+                                </p>
+                            </div>
+
+                            <!-- Jumlah (Liter) -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-800 mb-2">Jumlah (Liter)</label>
+                                <div class="flex items-center justify-between bg-surface border border-slate-200 rounded-2xl p-2">
+                                    <button onclick="if(state.draftBensin.liters > 1){ state.draftBensin.liters--; render(); }" class="w-9 h-9 rounded-full bg-brand-100 hover:bg-brand-200 text-brand-700 font-bold flex items-center justify-center transition">
+                                        <i data-lucide="minus" class="w-4 h-4"></i>
+                                    </button>
+                                    <span class="font-display font-bold text-base text-slate-800">${state.draftBensin.liters} Liter</span>
+                                    <button onclick="if(state.draftBensin.liters < 20){ state.draftBensin.liters++; render(); }" class="w-9 h-9 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold flex items-center justify-center transition">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Catatan Tambahan -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-800 mb-2">Catatan Tambahan (Opsional)</label>
+                                <input type="text" oninput="state.draftBensin.note=this.value" value="${state.draftBensin.note}" placeholder="Contoh: motor matic, warna merah" class="w-full px-4 py-3 rounded-2xl bg-surface border border-slate-200 text-xs focus:outline-none focus:border-brand-600">
+                            </div>
+
+                            <!-- Estimasi Harga -->
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                                <span class="text-sm font-bold text-slate-800">Estimasi Harga</span>
+                                <span class="font-display font-extrabold text-lg text-brand-600">${formatRupiah(totalEstimate)}</span>
+                            </div>
+
+                            <button onclick="createCustomerOrder('Jastip Bensin')" class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-full shadow-lg shadow-brand-600/20 transition text-sm">
+                                Pesan Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 7: PESANAN SAYA (AKTIF & SELESAI)
+            else if (screen === 'orders') {
+                const isAktif = state.orderListTab === 'aktif';
+                const filteredOrders = state.orders.filter(o => isAktif ? o.status !== 'Selesai' && o.status !== 'Dibatalkan' : (o.status === 'Selesai' || o.status === 'Dibatalkan'));
+
+                innerHTML = `
+                <div class="flex-1 flex flex-col bg-surface overflow-hidden pb-20 fade-in">
+                    <div class="bg-white px-4 pt-4 pb-3 border-b border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <button onclick="navCustomer('home')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            </button>
+                            <h2 class="font-display font-bold text-base text-slate-800">Pesanan Saya</h2>
+                            <div class="w-8"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-full">
+                            <button onclick="state.orderListTab='aktif'; render();" class="py-2 rounded-full text-xs font-bold transition ${isAktif ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600'}">
+                                Aktif
+                            </button>
+                            <button onclick="state.orderListTab='selesai'; render();" class="py-2 rounded-full text-xs font-bold transition ${!isAktif ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600'}">
+                                Selesai
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                        ${filteredOrders.length === 0 ? `
+                            <div class="text-center py-12 bg-white rounded-3xl p-6 border border-slate-100">
+                                <i data-lucide="clipboard-list" class="w-12 h-12 text-slate-300 mx-auto mb-2"></i>
+                                <p class="font-bold text-slate-700 text-sm">Belum ada pesanan ${isAktif ? 'aktif' : 'selesai'}</p>
+                                <button onclick="navCustomer('home')" class="mt-3 text-xs font-bold text-brand-600 hover:underline">Pesan Layanan Sekarang</button>
+                            </div>
+                        ` : filteredOrders.map(ord => {
+                            const badgeColor = ord.status === 'Dalam Perjalanan' ? 'bg-emerald-100 text-emerald-700' : ord.status === 'Selesai' ? 'bg-brand-100 text-brand-700' : 'bg-amber-100 text-amber-700';
+                            return `
+                            <div onclick="state.trackingOrderId='${ord.id}'; navCustomer('tracking');" class="cursor-pointer bg-white rounded-3xl p-4 shadow-card border border-slate-100 hover:border-brand-300 transition space-y-3.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-2xl ${ord.type === 'Tambal Ban' ? 'bg-brand-50' : 'bg-rose-50'} flex items-center justify-center shrink-0">
+                                            ${ord.type === 'Tambal Ban' ? Illustrations.tire('w-10 h-10') : Illustrations.nozzle('w-10 h-10')}
+                                        </div>
+                                        <div>
+                                            <h3 class="font-display font-bold text-sm text-slate-800">${ord.type}</h3>
+                                            <p class="text-xs text-slate-500 font-mono">#${ord.id}</p>
+                                            <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-brand-50 text-brand-600 text-[10px] font-semibold">
+                                                ${ord.subtype}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeColor}">
+                                            ${ord.status}
+                                        </span>
+                                        <p class="text-[10px] text-slate-400 mt-1">Estimasi tiba</p>
+                                        <p class="text-xs font-bold text-slate-800">${ord.eta}</p>
+                                    </div>
+                                </div>
+
+                                <!-- 3-Step Progress Bar matching Mockup -->
+                                <div class="pt-2 border-t border-slate-100">
+                                    <div class="flex items-center justify-between relative px-2">
+                                        <div class="absolute left-6 right-6 top-2.5 h-0.5 bg-slate-200">
+                                            <div class="h-full bg-brand-600 transition-all" style="width: ${ord.step === 1 ? '0%' : ord.step === 2 ? '50%' : '100%'}"></div>
+                                        </div>
+                                        <!-- Step 1 -->
+                                        <div class="relative z-10 flex flex-col items-center text-center w-20">
+                                            <div class="w-5 h-5 rounded-full ${ord.step >= 1 ? 'bg-brand-600 text-white' : 'bg-slate-200'} flex items-center justify-center">
+                                                <i data-lucide="check" class="w-3 h-3"></i>
+                                            </div>
+                                            <span class="text-[10px] font-semibold text-slate-700 mt-1 leading-tight">Pesanan<br>Diterima</span>
+                                        </div>
+                                        <!-- Step 2 -->
+                                        <div class="relative z-10 flex flex-col items-center text-center w-24">
+                                            <div class="w-5 h-5 rounded-full ${ord.step >= 2 ? 'bg-brand-600 text-white' : 'bg-slate-200'} flex items-center justify-center">
+                                                ${ord.step >= 2 ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                                            </div>
+                                            <span class="text-[10px] font-semibold ${ord.step >= 2 ? 'text-slate-700' : 'text-slate-400'} mt-1 leading-tight">Teknisi<br>Menuju Lokasi</span>
+                                        </div>
+                                        <!-- Step 3 -->
+                                        <div class="relative z-10 flex flex-col items-center text-center w-20">
+                                            <div class="w-5 h-5 rounded-full ${ord.step >= 3 ? 'bg-brand-600 text-white' : 'bg-slate-200'} flex items-center justify-center">
+                                                ${ord.step >= 3 ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                                            </div>
+                                            <span class="text-[10px] font-semibold ${ord.step >= 3 ? 'text-slate-700' : 'text-slate-400'} mt-1 leading-tight">${ord.status === 'Selesai' ? 'Selesai' : 'Sedang Dikerjakan'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 8: PELACAKAN PESANAN (LIVE TRACKING)
+            else if (screen === 'tracking') {
+                const ord = state.orders.find(o => o.id === state.trackingOrderId) || state.orders[0];
+                innerHTML = `
+                <div class="flex-1 flex flex-col bg-surface overflow-hidden pb-20 fade-in">
+                    <div class="bg-white px-4 py-4 flex items-center justify-between border-b border-slate-100">
+                        <button onclick="navCustomer('orders')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <h2 class="font-display font-bold text-base text-slate-800">Pelacakan Pesanan</h2>
+                        <span class="text-[11px] font-mono font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">#${ord.id}</span>
+                    </div>
+
+                    <!-- Live Map Simulation with Route Path -->
+                    <div class="relative flex-1 map-bg overflow-hidden min-h-[250px]">
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 300" preserveAspectRatio="none">
+                            <!-- Roads -->
+                            <path d="M0 90 L360 60" stroke="#FFFFFF" stroke-width="16" fill="none"/>
+                            <path d="M70 0 L120 300" stroke="#FFFFFF" stroke-width="14" fill="none"/>
+                            <path d="M260 0 L220 300" stroke="#FFFFFF" stroke-width="14" fill="none"/>
+                            <!-- Active Blue Navigation Route -->
+                            <path d="M75 185 L185 185 L235 95 L280 95" stroke="#1E5BB8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+
+                        <!-- Destination Pin -->
+                        <div style="left: 78%; top: 28%;" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg border-2 border-white">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <span class="bg-white text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded shadow mt-1">${state.customer.address}</span>
+                        </div>
+
+                        <!-- Moving Scooter Courier -->
+                        <div style="left: ${ord.status === 'Selesai' ? '75%' : '26%'}; top: ${ord.status === 'Selesai' ? '30%' : '56%'};" class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-1000">
+                            ${Illustrations.courier('w-20 h-20')}
+                        </div>
+                    </div>
+
+                    <!-- Bottom Tracking Info Card -->
+                    <div class="bg-white rounded-t-3xl -mt-5 relative z-10 p-5 shadow-soft border-t border-slate-100 space-y-4">
+                        <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+                            <div class="w-11 h-11 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center shrink-0">
+                                <i data-lucide="navigation" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-sm text-slate-800">
+                                    ${ord.status === 'Selesai' ? 'Pesanan Telah Selesai!' : 'Teknisi sedang menuju lokasi kamu'}
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Estimasi tiba: <span class="font-bold text-slate-700">${ord.eta}</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Technician Contact Bar -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-slate-800 text-white font-display font-bold flex items-center justify-center">
+                                    ${ord.techName.split(' ')[1]?.[0] || 'P'}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-slate-800">${ord.techName}</h4>
+                                    <p class="text-xs text-amber-500 font-bold">★ ${ord.rating} <span class="text-slate-400 font-normal">• ${ord.type}</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="showToast('Menghubungi ${ord.techName}...', 'info')" class="w-10 h-10 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-600 flex items-center justify-center transition">
+                                    <i data-lucide="phone" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openChatModal('${ord.techName}')" class="w-10 h-10 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-600 flex items-center justify-center transition">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Action Button to Complete Order (Syncs to Admin Finance!) -->
+                        ${ord.status !== 'Selesai' ? `
+                        <button onclick="updateOrderStatus('${ord.id}', 'Selesai')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-full text-xs shadow-md transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            Konfirmasi Layanan Selesai (${formatRupiah(ord.amount)})
+                        </button>
+                        ` : `
+                        <div class="bg-emerald-50 text-emerald-700 text-xs font-semibold p-3 rounded-2xl text-center">
+                            Pembayaran ${formatRupiah(ord.amount)} tercatat di laporan keuangan.
+                        </div>
+                        `}
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 9: PESAN BERHASIL
+            else if (screen === 'success') {
+                innerHTML = `
+                <div class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#F4F8FF] to-[#E6EFFC] px-6 py-10 pb-24 text-center fade-in">
+                    <div class="mt-6">
+                        <div class="w-20 h-20 rounded-full bg-brand-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-brand-600/30 mb-6">
+                            <i data-lucide="check" class="w-11 h-11 stroke-[3]"></i>
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl text-brand-600">Pesanan Berhasil!</h2>
+                        <p class="text-sm text-slate-600 mt-2">
+                            Terima kasih sudah menggunakan<br><span class="font-bold text-slate-800">TAMBALIN!</span>
+                        </p>
+                    </div>
+
+                    <div class="my-4">
+                        ${Illustrations.courier('w-40 h-36')}
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <button onclick="navCustomer('tracking')" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-full shadow-lg shadow-brand-600/20 transition text-sm">
+                            Lacak Pesanan Sekarang
+                        </button>
+                        <button onclick="navCustomer('home')" class="w-full bg-white hover:bg-slate-50 text-brand-600 border border-brand-200 font-bold py-3 rounded-full transition text-sm">
+                            Kembali ke Beranda
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 10A: NOTIFIKASI
+            else if (screen === 'notifications') {
+                innerHTML = `
+                <div class="flex-1 overflow-y-auto pb-24 bg-surface fade-in">
+                    <div class="bg-white px-4 py-4 flex items-center justify-between border-b border-slate-100 sticky top-0 z-20">
+                        <button onclick="navCustomer('home')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <h2 class="font-display font-bold text-base text-slate-800">Notifikasi</h2>
+                        <div class="w-8"></div>
+                    </div>
+
+                    <div class="p-4 space-y-3">
+                        ${state.notifications.map(n => `
+                        <div class="bg-white rounded-2xl p-4 shadow-card border border-slate-100 flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="${n.icon || 'bell'}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-xs text-slate-800">${n.title}</h4>
+                                    <span class="text-[10px] text-slate-400 shrink-0">${n.time}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${n.message}</p>
+                            </div>
+                        </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }
+
+            // SCREEN 10B: PROFIL PELANGGAN
+            else if (screen === 'profile') {
+                innerHTML = `
+                <div class="flex-1 overflow-y-auto pb-24 bg-surface fade-in">
+                    <div class="bg-white px-4 py-4 flex items-center justify-between border-b border-slate-100">
+                        <button onclick="navCustomer('home')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <h2 class="font-display font-bold text-base text-slate-800">Profil</h2>
+                        <div class="w-8"></div>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Profile Card -->
+                        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100 flex items-center justify-between">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white font-display font-bold text-xl flex items-center justify-center shadow-sm">
+                                    IW
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-800">${state.customer.name}</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">${state.customer.phone}</p>
+                                </div>
+                            </div>
+                            <button onclick="promptEditProfile()" class="p-2 rounded-full hover:bg-brand-50 text-brand-600 transition">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Menu List matching Mockup -->
+                        <div class="bg-white rounded-3xl shadow-card border border-slate-100 divide-y divide-slate-100 overflow-hidden">
+                            <button onclick="state.orderListTab='selesai'; navCustomer('orders');" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-700">Riwayat Pesanan</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </button>
+
+                            <button onclick="promptPaymentMethod()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                        <i data-lucide="credit-card" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="text-left">
+                                        <span class="block text-xs font-bold text-slate-700">Metode Pembayaran</span>
+                                        <span class="text-[10px] text-brand-600 font-semibold">${state.customer.paymentMethod}</span>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </button>
+
+                            <button onclick="promptChangeAddress()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="text-left">
+                                        <span class="block text-xs font-bold text-slate-700">Alamat Saya</span>
+                                        <span class="text-[10px] text-slate-400">${state.customer.address}</span>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </button>
+
+                            <button onclick="showToast('Layanan CS TAMBALIN siap membantu 24 Jam via WhatsApp.', 'info')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-700">Bantuan & FAQ</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </button>
+
+                            <button onclick="switchRole('admin')" class="w-full px-4 py-3.5 flex items-center justify-between bg-slate-50/70 hover:bg-brand-50 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center">
+                                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="text-left">
+                                        <span class="block text-xs font-bold text-slate-800">Beralih ke Mode Admin</span>
+                                        <span class="text-[10px] text-slate-500">Kelola pesanan, harga & keuangan</span>
+                                    </div>
+                                </div>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-brand-600"></i>
+                            </button>
+                        </div>
+
+                        <button onclick="navCustomer('login')" class="w-full bg-white hover:bg-rose-50 text-brand-600 hover:text-rose-600 border border-brand-200 font-bold py-3 rounded-full text-xs shadow-xs transition">
+                            Keluar
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            // Bottom Navigation Bar (Visible on all screens except splash & login)
+            const showBottomNav = !['splash', 'login'].includes(screen);
+            const activeNav = ['home', 'select_service', 'detail_tambal', 'detail_bensin', 'success'].includes(screen) ? 'home'
+                            : ['orders', 'tracking'].includes(screen) ? 'orders'
+                            : screen === 'notifications' ? 'notifications' : 'profile';
+
+            const bottomNavHTML = showBottomNav ? `
+            <nav class="bg-white border-t border-slate-100 px-2 py-2 flex items-center justify-around absolute bottom-0 inset-x-0 z-30">
+                <button onclick="navCustomer('home')" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition ${activeNav === 'home' ? 'text-brand-600' : 'text-slate-400 hover:text-slate-600'}">
+                    <i data-lucide="home" class="w-5 h-5 ${activeNav === 'home' ? 'fill-brand-600/15' : ''}"></i>
+                    <span class="text-[10px] font-bold">Beranda</span>
+                </button>
+                <button onclick="navCustomer('orders')" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition ${activeNav === 'orders' ? 'text-brand-600' : 'text-slate-400 hover:text-slate-600'}">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Pesanan</span>
+                </button>
+                <button onclick="navCustomer('notifications')" class="relative flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition ${activeNav === 'notifications' ? 'text-brand-600' : 'text-slate-400 hover:text-slate-600'}">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    ${unreadCount > 0 ? `<span class="absolute top-1 right-3.5 w-2 h-2 bg-rose-500 rounded-full"></span>` : ''}
+                    <span class="text-[10px] font-bold">Notifikasi</span>
+                </button>
+                <button onclick="navCustomer('profile')" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition ${activeNav === 'profile' ? 'text-brand-600' : 'text-slate-400 hover:text-slate-600'}">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Profil</span>
+                </button>
+            </nav>` : '';
+
+            return `
+            <div class="w-full sm:w-[412px] h-screen sm:h-[830px] bg-surface sm:rounded-[42px] sm:border-[8px] sm:border-slate-900 shadow-phone relative overflow-hidden flex flex-col">
+                ${innerHTML}
+                ${bottomNavHTML}
+            </div>`;
+        }
+
+        // ==========================================
+        // 5. ADMIN & FINANCE DASHBOARD RENDERER
+        // ==========================================
+        function renderAdminApp() {
+            const tab = state.adminTab;
+
+            // Calculate Financial KPIs
+            const totalIncome = state.transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const totalExpense = state.transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + Number(t.amount), 0);
+
+            const netProfit = totalIncome - totalExpense;
+            const completedCount = state.orders.filter(o => o.status === 'Selesai').length;
+            const activeOrderCount = state.orders.filter(o => o.status !== 'Selesai' && o.status !== 'Dibatalkan').length;
+
+            // Category Breakdown for Chart
+            const tambalIncome = state.transactions.filter(t => t.type === 'income' && t.category === 'Tambal Ban').reduce((s, t) => s + t.amount, 0);
+            const bensinIncome = state.transactions.filter(t => t.type === 'income' && t.category === 'Jastip Bensin').reduce((s, t) => s + t.amount, 0);
+            const maxBar = Math.max(tambalIncome, bensinIncome, totalExpense, 10000);
+
+            let mainContent = '';
+
+            // TAB 1: DASHBOARD RINGKASAN
+            if (tab === 'dashboard') {
+                mainContent = `
+                <div class="space-y-6 fade-in">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500">Total Pemasukan</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="font-display font-extrabold text-2xl text-slate-800 mt-3">${formatRupiah(totalIncome)}</p>
+                            <p class="text-xs text-emerald-600 font-medium mt-1">+14.5% dari minggu lalu</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500">Pengeluaran Operasional</span>
+                                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="font-display font-extrabold text-2xl text-slate-800 mt-3">${formatRupiah(totalExpense)}</p>
+                            <p class="text-xs text-slate-400 mt-1">Stok karet, lem & bensin</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-brand-600 to-brand-800 rounded-2xl p-5 text-white shadow-lg shadow-brand-600/20">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-brand-100">Laba Bersih (Profit)</span>
+                                <div class="w-9 h-9 rounded-xl bg-white/15 text-white flex items-center justify-center">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="font-display font-extrabold text-2xl mt-3">${formatRupiah(netProfit)}</p>
+                            <p class="text-xs text-brand-100 mt-1">Margin bersih sehat</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500">Pesanan Aktif / Selesai</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i data-lucide="package-check" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="font-display font-extrabold text-2xl text-slate-800 mt-3">${activeOrderCount} Aktif <span class="text-base font-normal text-slate-400">/ ${completedCount} Selesai</span></p>
+                            <p class="text-xs text-brand-600 font-medium mt-1">Real-time dari aplikasi pelanggan</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart & Active Orders Split -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Cashflow Bar Chart -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-800">Arus Kas per Kategori</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Perbandingan sumber pendapatan & biaya</p>
+                            </div>
+
+                            <div class="space-y-4 my-6">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1.5">
+                                        <span class="text-slate-700">Jasa Tambal Ban</span>
+                                        <span class="text-brand-600">${formatRupiah(tambalIncome)}</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: ${Math.min(100, (tambalIncome / maxBar) * 100)}%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1.5">
+                                        <span class="text-slate-700">Jastip Bensin</span>
+                                        <span class="text-emerald-600">${formatRupiah(bensinIncome)}</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: ${Math.min(100, (bensinIncome / maxBar) * 100)}%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1.5">
+                                        <span class="text-slate-700">Biaya Operasional</span>
+                                        <span class="text-rose-600">${formatRupiah(totalExpense)}</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: ${Math.min(100, (totalExpense / maxBar) * 100)}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="state.adminTab='finance'; render();" class="w-full py-2.5 rounded-xl bg-surface hover:bg-brand-50 text-brand-600 font-bold text-xs transition">
+                                Buka Pembukuan Lengkap →
+                            </button>
+                        </div>
+
+                        <!-- Live Incoming Orders Queue -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-800">Antrian Pesanan Pelanggan</h3>
+                                    <p class="text-xs text-slate-400">Ubah status pesanan di bawah ini, tampilan pelanggan otomatis berubah</p>
+                                </div>
+                                <button onclick="state.adminTab='orders'; render();" class="text-xs font-bold text-brand-600 hover:underline">Lihat Semua</button>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${state.orders.slice(0, 4).map(ord => `
+                                <div class="p-3.5 rounded-2xl bg-surface border border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-mono text-xs font-bold text-brand-600">#${ord.id}</span>
+                                            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${ord.type === 'Tambal Ban' ? 'bg-brand-100 text-brand-700' : 'bg-rose-100 text-rose-700'}">${ord.type}</span>
+                                            <span class="text-xs text-slate-400">${ord.createdAt}</span>
+                                        </div>
+                                        <p class="text-sm font-bold text-slate-800 mt-1">${ord.customerName} — <span class="font-normal text-slate-600">${ord.subtype}</span></p>
+                                        <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                            <i data-lucide="map-pin" class="w-3 h-3 text-brand-500"></i> ${ord.customerAddress} • Teknisi: <b>${ord.techName}</b>
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-2 self-end sm:self-center">
+                                        <span class="font-display font-bold text-sm text-slate-800 mr-1">${formatRupiah(ord.amount)}</span>
+                                        <select onchange="updateOrderStatus('${ord.id}', this.value)" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 focus:outline-none focus:border-brand-600">
+                                            <option value="Pesanan Diterima" ${ord.status === 'Pesanan Diterima' ? 'selected' : ''}>Pesanan Diterima</option>
+                                            <option value="Dalam Perjalanan" ${ord.status === 'Dalam Perjalanan' ? 'selected' : ''}>Dalam Perjalanan</option>
+                                            <option value="Sedang Dikerjakan" ${ord.status === 'Sedang Dikerjakan' ? 'selected' : ''}>Sedang Dikerjakan</option>
+                                            <option value="Selesai" ${ord.status === 'Selesai' ? 'selected' : ''}>Selesai (+Kas)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // TAB 2: MANAJEMEN PESANAN
+            else if (tab === 'orders') {
+                mainContent = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Manajemen Semua Pesanan</h3>
+                            <p class="text-xs text-slate-500">Pantau dan proses pesanan masuk dari aplikasi pelanggan secara real-time</p>
+                        </div>
+                        <button onclick="switchRole('customer', 'home')" class="px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-xs flex items-center gap-2 self-start">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i> Simulasi Buat Pesanan di App Pelanggan
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                    <th class="py-3 px-3">Kode</th>
+                                    <th class="py-3 px-3">Pelanggan & Lokasi</th>
+                                    <th class="py-3 px-3">Layanan</th>
+                                    <th class="py-3 px-3">Teknisi</th>
+                                    <th class="py-3 px-3">Total</th>
+                                    <th class="py-3 px-3">Status & Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs">
+                                ${state.orders.map(ord => `
+                                <tr class="hover:bg-slate-50/80">
+                                    <td class="py-3.5 px-3 font-mono font-bold text-brand-600">#${ord.id}</td>
+                                    <td class="py-3.5 px-3">
+                                        <p class="font-bold text-slate-800">${ord.customerName}</p>
+                                        <p class="text-slate-500">${ord.customerAddress}</p>
+                                    </td>
+                                    <td class="py-3.5 px-3">
+                                        <span class="font-bold text-slate-700">${ord.type}</span>
+                                        <p class="text-slate-500">${ord.subtype}</p>
+                                    </td>
+                                    <td class="py-3.5 px-3 font-medium text-slate-700">${ord.techName}</td>
+                                    <td class="py-3.5 px-3 font-display font-bold text-slate-800">${formatRupiah(ord.amount)}</td>
+                                    <td class="py-3.5 px-3">
+                                        <select onchange="updateOrderStatus('${ord.id}', this.value)" class="text-xs font-bold px-3 py-1.5 rounded-xl border ${ord.status === 'Selesai' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-slate-300 text-slate-700'}">
+                                            <option value="Pesanan Diterima" ${ord.status === 'Pesanan Diterima' ? 'selected' : ''}>Pesanan Diterima</option>
+                                            <option value="Dalam Perjalanan" ${ord.status === 'Dalam Perjalanan' ? 'selected' : ''}>Dalam Perjalanan</option>
+                                            <option value="Sedang Dikerjakan" ${ord.status === 'Sedang Dikerjakan' ? 'selected' : ''}>Sedang Dikerjakan</option>
+                                            <option value="Selesai" ${ord.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+            }
+
+            // TAB 3: KEUANGAN & PEMBUKUAN LENGKAP
+            else if (tab === 'finance') {
+                const filteredTrx = state.transactions.filter(t => state.financeFilter === 'all' || t.category === state.financeFilter);
+
+                mainContent = `
+                <div class="space-y-6 fade-in">
+                    <!-- Summary Bar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card">
+                            <p class="text-xs text-slate-500 font-semibold">Total Pemasukan</p>
+                            <p class="font-display font-extrabold text-xl text-emerald-600 mt-1">${formatRupiah(totalIncome)}</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card">
+                            <p class="text-xs text-slate-500 font-semibold">Total Pengeluaran</p>
+                            <p class="font-display font-extrabold text-xl text-rose-600 mt-1">${formatRupiah(totalExpense)}</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card">
+                            <p class="text-xs text-slate-500 font-semibold">Saldo Kas Bersih</p>
+                            <p class="font-display font-extrabold text-xl text-brand-600 mt-1">${formatRupiah(netProfit)}</p>
+                        </div>
+                    </div>
+
+                    <!-- Ledger Card -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-800">Buku Kas & Laporan Keuangan</h3>
+                                <p class="text-xs text-slate-500">Otomatis mencatat transaksi selesai & mendukung input kas manual</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openAddTransactionModal('income')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Pemasukan Manual
+                                </button>
+                                <button onclick="openAddTransactionModal('expense')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="minus-circle" class="w-4 h-4"></i> Catat Pengeluaran
+                                </button>
+                                <button onclick="exportFinanceCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Category Filter Pills -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${['all', 'Tambal Ban', 'Jastip Bensin', 'Operasional'].map(cat => `
+                            <button onclick="state.financeFilter='${cat}'; render();" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${state.financeFilter === cat ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 hover:bg-slate-200'}">
+                                ${cat === 'all' ? 'Semua Transaksi' : cat}
+                            </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                        <th class="py-3 px-3">Tanggal</th>
+                                        <th class="py-3 px-3">Kategori</th>
+                                        <th class="py-3 px-3">Keterangan Transaksi</th>
+                                        <th class="py-3 px-3">Metode</th>
+                                        <th class="py-3 px-3 text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-xs">
+                                    ${filteredTrx.map(t => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="py-3 px-3 text-slate-500 font-mono">${t.date}</td>
+                                        <td class="py-3 px-3">
+                                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                                                ${t.category}
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-3 font-medium text-slate-800">${t.description}</td>
+                                        <td class="py-3 px-3 text-slate-500">${t.paymentMethod}</td>
+                                        <td class="py-3 px-3 text-right font-display font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                                            ${t.type === 'income' ? '+' : '-'}${formatRupiah(t.amount)}
+                                        </td>
+                                    </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // TAB 4: HARGA LAYANAN & STOK
+            else if (tab === 'services') {
+                const p = state.settings.prices;
+                const s = state.settings.stocks;
+                mainContent = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in">
+                    <!-- Price Settings -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card space-y-4">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800">Pengaturan Tarif Layanan & BBM</h3>
+                            <p class="text-xs text-slate-500">Perubahan harga langsung berlaku di aplikasi Pelanggan</p>
+                        </div>
+
+                        <form onsubmit="event.preventDefault(); savePriceSettings(this);" class="space-y-3 text-xs">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Tambal Tubeless (Rp)</label>
+                                    <input name="tambal_tubeless" type="number" value="${p.tambal_tubeless}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface font-bold">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Tambal Ban Dalam (Rp)</label>
+                                    <input name="tambal_dalam" type="number" value="${p.tambal_dalam}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface font-bold">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Tambal Ban Mobil (Rp)</label>
+                                    <input name="tambal_mobil" type="number" value="${p.tambal_mobil}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface font-bold">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Ongkir Jastip Bensin (Rp)</label>
+                                    <input name="jastip_fee" type="number" value="${p.jastip_fee}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface font-bold">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Pertalite / Liter (Rp)</label>
+                                    <input name="pertalite" type="number" value="${p.pertalite}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface font-bold">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-slate-700 block mb-1">Pertamax / Liter (Rp)</label>
+                                    <input name="pertamax" type="number" value="${p.pertamax}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface font-bold">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl transition">
+                                Simpan Perubahan Tarif
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Inventory / Stock Management -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card space-y-4">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800">Stok Perlengkapan & BBM Cadangan</h3>
+                            <p class="text-xs text-slate-500">Pantau ketersediaan bahan tambal ban dan stok bensin siap antar</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${[
+                                { key: 'karet_tubeless', label: 'Karet Tubeless (Strip)', unit: 'pcs', val: s.karet_tubeless },
+                                { key: 'lem_tambal', label: 'Lem Tambal & Cairan', unit: 'kaleng', val: s.lem_tambal },
+                                { key: 'pertalite_liter', label: 'Stok Jerigen Pertalite', unit: 'Liter', val: s.pertalite_liter },
+                                { key: 'pertamax_liter', label: 'Stok Jerigen Pertamax', unit: 'Liter', val: s.pertamax_liter }
+                            ].map(item => `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-surface border border-slate-200/60">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-800">${item.label}</p>
+                                    <p class="text-[11px] ${item.val < 10 ? 'text-rose-600 font-bold' : 'text-slate-500'}">Sisa: ${item.val} ${item.unit}</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="state.settings.stocks['${item.key}']=Math.max(0, state.settings.stocks['${item.key}']-1); saveState(); render();" class="w-8 h-8 rounded-lg bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100">-</button>
+                                    <span class="text-xs font-bold w-8 text-center">${item.val}</span>
+                                    <button onclick="state.settings.stocks['${item.key}']+=5; saveState(); render(); showToast('Stok ditambah +5', 'success');" class="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold hover:bg-brand-700">+5</button>
+                                </div>
+                            </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // TAB 5: MANAJEMEN TEKNISI & KURIR
+            else if (tab === 'technicians') {
+                mainContent = `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-card fade-in">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Mitra Teknisi & Kurir Jastip</h3>
+                            <p class="text-xs text-slate-500">Daftar teknisi lapangan yang tampil di aplikasi pelanggan</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${state.technicians.map(tech => `
+                        <div class="p-4 rounded-2xl bg-surface border border-slate-200/70 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-full bg-brand-600 text-white font-display font-bold flex items-center justify-center">
+                                        ${tech.techName.split(' ')[1]?.[0] || 'T'}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-800">${tech.techName}</h4>
+                                        <p class="text-[11px] text-slate-500">${tech.name}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${tech.status}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/60 text-xs">
+                                <div>
+                                    <p class="text-slate-400 text-[10px]">Rating Pelanggan</p>
+                                    <p class="font-bold text-amber-500">★ ${tech.rating}</p>
+                                </div>
+                                <div>
+                                    <p class="text-slate-400 text-[10px]">Order Selesai</p>
+                                    <p class="font-bold text-slate-800">${tech.completedOrders} Order</p>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Spesialisasi: <b>${tech.specialty}</b></p>
+                        </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }
+
+            // FULL ADMIN LAYOUT SHELL
+            return `
+            <div class="w-full min-h-screen bg-surface flex flex-col lg:flex-row">
+                <!-- Sidebar Navigation -->
+                <aside class="w-full lg:w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0">
+                    <div>
+                        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center font-display font-extrabold text-lg">T</div>
+                                <div>
+                                    <h1 class="font-display font-extrabold text-base tracking-tight">TAMBALIN</h1>
+                                    <p class="text-[10px] text-slate-400">Admin & Keuangan</p>
+                                </div>
+                            </div>
+                            <button onclick="switchRole('customer', 'home')" class="lg:hidden text-xs bg-brand-600 px-3 py-1.5 rounded-lg font-bold">
+                                App Pelanggan
+                            </button>
+                        </div>
+
+                        <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto">
+                            ${[
+                                { id: 'dashboard', label: 'Ringkasan Bisnis', icon: 'layout-dashboard' },
+                                { id: 'orders', label: 'Pesanan Masuk', icon: 'clipboard-list', badge: activeOrderCount },
+                                { id: 'finance', label: 'Keuangan & Kas', icon: 'wallet' },
+                                { id: 'services', label: 'Tarif & Stok', icon: 'tags' },
+                                { id: 'technicians', label: 'Teknisi & Kurir', icon: 'users' }
+                            ].map(item => `
+                            <button onclick="state.adminTab='${item.id}'; render();" class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${tab === item.id ? 'bg-brand-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}">
+                                <div class="flex items-center gap-2.5">
+                                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                                    <span>${item.label}</span>
+                                </div>
+                                ${item.badge ? `<span class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">${item.badge}</span>` : ''}
+                            </button>
+                            `).join('')}
+                        </nav>
+                    </div>
+
+                    <div class="hidden lg:block p-4 border-t border-slate-800 space-y-2.5">
+                        <button onclick="switchRole('customer', 'home')" class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i> Buka Tampilan Pelanggan
+                        </button>
+                        <button onclick="confirmResetDemo()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-[11px] flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Demo
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Main Dashboard Content Area -->
+                <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+                    <!-- Top Header Bar -->
+                    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card">
+                        <div>
+                            <h2 class="font-display font-extrabold text-xl text-slate-800">Dashboard Operasional & Keuangan</h2>
+                            <p class="text-xs text-slate-500">Selamat datang, Admin TAMBALIN • Cilacap, Jawa Tengah</p>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <!-- Workshop Open/Close Toggle -->
+                            <button onclick="state.settings.isOpen = !state.settings.isOpen; saveState(); render(); showToast(state.settings.isOpen ? 'Bengkel DIBUKA untuk pelanggan' : 'Bengkel DITUTUP sementara', 'info');" class="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition ${state.settings.isOpen ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'}">
+                                <span class="w-2.5 h-2.5 rounded-full ${state.settings.isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}"></span>
+                                ${state.settings.isOpen ? 'Status Bengkel: BUKA' : 'Status Bengkel: TUTUP'}
+                            </button>
+
+                            <button onclick="switchRole('customer', 'login')" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition" title="Keluar ke Halaman Login">
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </header>
+
+                    ${mainContent}
+                </main>
+            </div>`;
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE MODALS & EXPORT FUNCTIONS
+        // ==========================================
+        function promptChangeAddress() {
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base text-slate-800">Pilih atau Ubah Lokasi Kamu</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-2">
+                        ${state.customer.savedAddresses.map(a => `
+                        <button onclick="state.customer.address='${a.detail.split(',')[0]}'; saveState(); closeModal(); render(); showToast('Lokasi diubah ke ${a.label}', 'success');" class="w-full text-left p-3 rounded-2xl border border-slate-200 hover:border-brand-600 hover:bg-brand-50 transition">
+                            <p class="text-xs font-bold text-brand-600">${a.label}</p>
+                            <p class="text-xs text-slate-700 mt-0.5">${a.detail}</p>
+                        </button>
+                        `).join('')}
+                    </div>
+                    <form onsubmit="event.preventDefault(); const val = this.addr.value.trim(); if(val){ state.customer.address=val; saveState(); closeModal(); render(); showToast('Alamat diperbarui!', 'success'); }" class="pt-2 border-t border-slate-100 flex gap-2">
+                        <input name="addr" type="text" placeholder="Ketik alamat jalan baru..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-brand-600">
+                        <button type="submit" class="bg-brand-600 text-white font-bold px-4 rounded-xl text-xs">Simpan</button>
+                    </form>
+                </div>
+            `);
+        }
+
+        function promptPaymentMethod() {
+            const methods = ['QRIS / GoPay', 'Tunai di Lokasi (COD)', 'Transfer Bank BCA / BRI', 'Dana / OVO'];
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base text-slate-800">Metode Pembayaran</h3>
+                        <button onclick="closeModal()" class="p-1 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-2">
+                        ${methods.map(m => `
+                        <button onclick="state.customer.paymentMethod='${m}'; saveState(); closeModal(); render(); showToast('Metode pembayaran: ${m}', 'success');" class="w-full p-3 rounded-2xl border flex items-center justify-between text-xs font-bold ${state.customer.paymentMethod === m ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-700'}">
+                            <span>${m}</span>
+                            ${state.customer.paymentMethod === m ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600"></i>' : ''}
+                        </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `);
+        }
+
+        function promptEditProfile() {
+            openModal(`
+                <form onsubmit="event.preventDefault(); state.customer.name=this.cname.value; state.customer.phone=this.cphone.value; saveState(); closeModal(); render(); showToast('Profil berhasil diperbarui!', 'success');" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base text-slate-800">Edit Profil Pelanggan</h3>
+                        <button type="button" onclick="closeModal()" class="p-1 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">Nama Lengkap</label>
+                            <input name="cname" type="text" value="${state.customer.name}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">Nomor WhatsApp</label>
+                            <input name="cphone" type="text" value="${state.customer.phone}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 text-white font-bold py-3 rounded-xl text-xs">Simpan Profil</button>
+                </form>
+            `);
+        }
+
+        function openChatModal(techName) {
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-xs">${techName[0]}</div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800">${techName}</h4>
+                                <span class="text-[10px] text-emerald-600 font-semibold">● Online</span>
+                            </div>
+                        </div>
+                        <button onclick="closeModal()" class="p-1 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="bg-surface p-3 rounded-2xl space-y-2 text-xs max-h-48 overflow-y-auto">
+                        <div class="bg-white p-2.5 rounded-xl rounded-tl-none shadow-2xs max-w-[80%]">
+                            Halo Kak Indah, pesanan sudah saya terima. Saya meluncur ke ${state.customer.address} ya!
+                        </div>
+                        <div class="bg-brand-600 text-white p-2.5 rounded-xl rounded-tr-none ml-auto max-w-[80%]">
+                            Baik Pak, saya tunggu di depan pagar biru ya.
+                        </div>
+                    </div>
+                    <form onsubmit="event.preventDefault(); if(this.msg.value.trim()){ showToast('Pesan terkirim ke ${techName}', 'success'); closeModal(); }" class="flex gap-2">
+                        <input name="msg" type="text" placeholder="Tulis pesan ke teknisi..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+                        <button type="submit" class="bg-brand-600 text-white px-4 rounded-xl text-xs font-bold">Kirim</button>
+                    </form>
+                </div>
+            `);
+        }
+
+        function openAddTransactionModal(type) {
+            const isIncome = type === 'income';
+            openModal(`
+                <form onsubmit="event.preventDefault(); addManualTransaction('${type}', this);" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-base text-slate-800">
+                            ${isIncome ? 'Catat Pemasukan Manual' : 'Catat Pengeluaran Operasional'}
+                        </h3>
+                        <button type="button" onclick="closeModal()" class="p-1 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">Kategori</label>
+                            <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold">
+                                ${isIncome ? `
+                                    <option value="Tambal Ban">Tambal Ban (Offline)</option>
+                                    <option value="Jastip Bensin">Jastip Bensin (Offline)</option>
+                                ` : `
+                                    <option value="Operasional">Operasional & Stok Bengkel</option>
+                                `}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-slate-700 block mb-1">Keterangan</label>
+                            <input name="description" type="text" required placeholder="${isIncome ? 'Contoh: Tambal ban motor pelanggan datang langsung' : 'Contoh: Beli 1 box karet tubeless & lem'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">Nominal (Rp)</label>
+                                <input name="amount" type="number" required min="1000" placeholder="25000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold">
+                            </div>
+                            <div>
+                                <label class="font-bold text-slate-700 block mb-1">Metode Kas</label>
+                                <select name="paymentMethod" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+                                    <option value="Tunai">Tunai / Kas</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="Transfer">Transfer Bank</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full ${isIncome ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'} text-white font-bold py-3 rounded-xl text-xs">
+                        Simpan ke Buku Kas
+                    </button>
+                </form>
+            `);
+        }
+
+        function addManualTransaction(type, form) {
+            const today = new Date().toISOString().split('T')[0];
+            state.transactions.unshift({
+                id: 'TRX-' + Math.floor(100 + Math.random() * 900),
+                date: today,
+                type: type,
+                category: form.category.value,
+                description: form.description.value,
+                amount: Number(form.amount.value),
+                paymentMethod: form.paymentMethod.value
+            });
+            saveState();
+            closeModal();
+            showToast('Transaksi berhasil dicatat di pembukuan!', 'success');
+            render();
+        }
+
+        function savePriceSettings(form) {
+            state.settings.prices.tambal_tubeless = Number(form.tambal_tubeless.value);
+            state.settings.prices.tambal_dalam = Number(form.tambal_dalam.value);
+            state.settings.prices.tambal_mobil = Number(form.tambal_mobil.value);
+            state.settings.prices.jastip_fee = Number(form.jastip_fee.value);
+            state.settings.prices.pertalite = Number(form.pertalite.value);
+            state.settings.prices.pertamax = Number(form.pertamax.value);
+            saveState();
+            showToast('Tarif layanan berhasil diperbarui!', 'success');
+            render();
+        }
+
+        function exportFinanceCSV() {
+            const headers = ['ID Transaksi', 'Tanggal', 'Tipe', 'Kategori', 'Keterangan', 'Metode', 'Nominal'];
+            const rows = state.transactions.map(t => [
+                t.id,
+                t.date,
+                t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+                t.category,
+                `"${t.description.replace(/"/g, '""')}"`,
+                t.paymentMethod,
+                t.amount
+            ]);
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Laporan_Keuangan_TAMBALIN_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Laporan Keuangan CSV berhasil diunduh!', 'success');
+        }
+
+        function confirmResetDemo() {
+            openModal(`
+                <div class="space-y-4 text-center">
+                    <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+                        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-800">Reset Data Demo?</h3>
+                    <p class="text-xs text-slate-500">Semua pesanan baru dan catatan kas akan dikembalikan ke data simulasi awal.</p>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Batal</button>
+                        <button onclick="resetDemoData()" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Ya, Reset Data</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // 7. MAIN RENDER LOOP
+        // ==========================================
+        function render() {
+            const root = document.getElementById('app-root');
+            if (state.role === 'admin') {
+                root.className = 'min-h-screen w-full bg-surface';
+                root.innerHTML = renderAdminApp();
+            } else {
+                root.className = 'min-h-screen flex flex-col items-center justify-center sm:py-4 bg-[#E6EDF8]';
+                root.innerHTML = renderCustomerApp();
+            }
+            lucide.createIcons();
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+    </script>
+</body>
+</html>
